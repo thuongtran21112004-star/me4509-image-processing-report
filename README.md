@@ -1,10 +1,25 @@
 # ME4509 · Nhận dạng, đo và theo dõi các khối hình học
 
-Dùng camera điện thoại để đo các vật hình chữ nhật, tam giác đều và hình tròn trên mặt bàn. Chương trình xác định tâm, kích thước, góc đặt và giữ mã ID khi vật di chuyển. Có thể chạy thử bằng dữ liệu mô phỏng trước khi kết nối camera.
+**Bài tập lớn Xử lý ảnh · Trường Cơ khí, Đại học Bách khoa Hà Nội**
 
-**Xử lý ảnh – Trường Cơ khí, Đại học Bách khoa Hà Nội**  ·  Giảng viên hướng dẫn **TS. Dương Văn Lạc**
+Giảng viên hướng dẫn **TS. Dương Văn Lạc**
 
-[Đọc báo cáo PDF](Bao-cao-ME4509.pdf) · [Tải bản Word](Bao-cao-ME4509.docx?raw=1) · [Hướng dẫn đo bằng iVCam](HUONG_DAN_ME4509.md) · [Đối chiếu mã nguồn với bài giảng](docs/THAM_KHAO.md)
+[Đọc báo cáo PDF](Bao-cao-ME4509.pdf) · [Tải bản Word](Bao-cao-ME4509.docx?raw=1) · [Hướng dẫn iVCam](HUONG_DAN_ME4509.md) · [Đối chiếu mã nguồn với bài giảng](docs/THAM_KHAO.md)
+
+PlanarVision nhận dạng hình chữ nhật, tam giác đều và hình tròn trên mặt bàn. Chương trình gán ID cho từng vật, theo dõi tâm và đo kích thước. Khi có hồ sơ hiệu chuẩn, chương trình đổi tọa độ ảnh sang milimét trên mặt phẳng đo.
+
+| Bạn muốn làm gì? | Cách bắt đầu trên Windows |
+| --- | --- |
+| Chạy thử chưa cần camera | Sau khi [cài đặt](#setup), mở **ME4509.cmd** và chọn **1 Nguồn → Demo**. |
+| Hiệu chuẩn camera điện thoại | Kết nối iVCam, mở **Calib.cmd** rồi chọn **Kiểm tra góc**. Xem [cách đặt bàn cờ](#camera). |
+| Kiểm tra kết quả trong báo cáo | [Chạy mô phỏng 360 khung hình](#demo) và tính lại sai số ở Bảng 8. |
+| Tìm thuật toán theo chương | Mở [bảng tra cứu mã nguồn](#source). |
+
+![Khung hình mô phỏng 91 có chữ nhật ID 1, tam giác ID 2 và hình tròn ID 3](docs/demo-frame-91.png)
+
+*Khung hình 91 trong mô phỏng. Mũi tên trên hình tròn biểu diễn bán kính. Hình tròn không có góc đặt xác định.*
+
+<a name="setup"></a>
 
 ## 1. Cài đặt trên Windows
 
@@ -26,23 +41,41 @@ python -m venv .venv
 
 Tệp [requirements.txt](requirements.txt) cố định phiên bản NumPy, OpenCV và Pillow. Các lệnh gọi thẳng Python trong `.venv` nên bạn có thể dùng PowerShell mà không cần kích hoạt môi trường.
 
+Cả [ME4509.cmd](ME4509.cmd) và [Calib.cmd](Calib.cmd) đều ưu tiên môi trường `.venv` trong thư mục dự án. Nếu đã tải bản cũ bằng Git, chạy `git pull --ff-only` trong thư mục đó để cập nhật.
+
 ## 2. Chạy thử với ba vật
 
-Nhấp đúp **ME4509.cmd** hoặc mở giao diện bằng lệnh sau.
-
-```powershell
-.\.venv\Scripts\python.exe -B me4509.py
-```
+Nhấp đúp **ME4509.cmd** hoặc chạy `.\.venv\Scripts\python.exe -B me4509.py` trong PowerShell.
 
 1. Vào **1 Nguồn → Demo • 3 khối chuyển động**. Chương trình tự tạo cảnh và mặt phẳng chuẩn 300 × 200 mm.
 2. Quan sát ID, tâm G và đường viền từng vật. Chuyển sang **Nhị phân** để xem vùng trắng mà chương trình dùng làm mặt nạ.
 3. Trong **3 Đo**, chọn **Bắt đầu ghi CSV**, chờ vài giây rồi bấm **Dừng ghi và lưu**. Thanh trạng thái hiển thị thư mục kết quả.
 
-![Khung hình mô phỏng 91 có chữ nhật ID 1, tam giác ID 2 và hình tròn ID 3](docs/demo-frame-91.png)
+<a name="camera"></a>
 
-*Khung hình 91 trong mô phỏng. Mũi tên trên hình tròn biểu diễn bán kính. Hình tròn không có góc đặt xác định.*
+## 3. Đo bằng camera điện thoại
 
-## 3. Chạy bằng dòng lệnh và đối chiếu báo cáo
+Mở [iVCam](https://www.e2esoft.com/ivcam/) trên điện thoại và máy tính. Khi đã thấy hình trên máy tính, cố định điện thoại và nhấp đúp **Calib.cmd**. Chương trình mở thẻ **2 Calib**, yêu cầu camera **0** qua **DirectShow** ở **640 × 480 px**. Kiểm tra kích thước ảnh thực tế trên thanh trạng thái trước khi chụp.
+
+Nếu iVCam nằm ở chỉ số 1, bạn có thể chạy `.\Calib.cmd 1` hoặc vào **1 Nguồn** để chọn lại camera rồi bấm **Mở iVCam**. Lối tắt chỉ mở nguồn hình. Bạn quyết định lúc chụp và lưu hồ sơ.
+
+| Mẫu bàn cờ A4 ngang | Giao điểm bên trong | Số điểm cần thấy |
+| --- | --- | ---: |
+| [11 × 8 ô](docs/Ban_co_A4_11x8_o_20mm.pdf) · mặc định của Calib.cmd | 10 × 7 | 70 |
+| [10 × 7 ô](docs/Ban_co_A4_10x7_o_20mm.pdf) | 9 × 6 | 54 |
+
+1. **Kiểm tra kích thước ô.** In ở tỷ lệ 100%, đo 5 ô liền nhau và chia chiều dài cho 5. Nhập kết quả vào **Cạnh một ô (mm)**.
+2. **Tính K và D.** Đưa cả bàn cờ và viền trắng vào ảnh. Bấm **Kiểm tra góc**, đối chiếu số điểm rồi chụp ở nhiều tư thế. Phần mềm cần tối thiểu 10 ảnh hợp lệ để tính thông số nội tại và độ méo.
+3. **Tính H.** Kê mặt in của bàn cờ ở cùng độ cao với mặt trên của vật. Nhập kích thước vùng đo rồi bấm **Tìm 70 góc, tính H và lưu** hoặc **Tìm 54 góc, tính H và lưu** theo mẫu đã chọn. Tính lại H nếu di chuyển chân máy.
+4. **Đo và đối chiếu.** Trong **3 Đo**, kiểm tra đoạn chuẩn 100 mm ở tâm và bốn góc trước khi đặt vật. Ghi lại kết quả từng vị trí, kể cả lần đo lệch. Trong **4 Thử**, bạn có thể nhập số đo độc lập theo [mẫu CSV](docs/trials.csv).
+
+Xem [hướng dẫn vận hành](HUONG_DAN_ME4509.md) để nạp lại hồ sơ, kiểm tra bóng đổ và bù ảnh hưởng của thành bên.
+
+<a name="demo"></a>
+
+## 4. Chạy từ dòng lệnh
+
+### Đối chiếu Bảng 8 trong báo cáo
 
 Chạy hai lệnh trong cùng cửa sổ PowerShell. Lệnh đầu lưu kết quả vào một thư mục mới và gán đường dẫn cho `$run`. Lệnh thứ hai tính lại sai số ở **Bảng 8, trang 27**.
 
@@ -51,7 +84,7 @@ $run = .\.venv\Scripts\python.exe -B me4509.py --demo --frames 360
 .\.venv\Scripts\python.exe -B scripts\verify_me4509_demo.py "$run\measurements.csv"
 ```
 
-Kết quả dự kiến gồm 360 khung hình, 1.080 lần quan sát và ba ID ổn định. Các số dưới đây là sai số tuyệt đối trung bình trên **dữ liệu mô phỏng**.
+Bản chạy mẫu có 360 khung hình, 1.080 lần quan sát và ba ID ổn định. Các số dưới đây là sai số tuyệt đối trung bình trên **dữ liệu mô phỏng**. Mô hình dựng ảnh và mô hình tham chiếu dùng chung hình học lý tưởng. Các sai số nhỏ này cho biết mức khớp giữa hai phép tính, chưa phản ánh sai số do ống kính, ánh sáng và vị trí đặt vật.
 
 | Vật | Sai số tâm (mm) | Sai số kích thước (mm) | Sai số góc (°) |
 | --- | ---: | ---: | ---: |
@@ -59,25 +92,14 @@ Kết quả dự kiến gồm 360 khung hình, 1.080 lần quan sát và ba ID �
 | Tam giác đều, cạnh a | 0,00221 | 0,00437 | 0,00269 |
 | Hình tròn, bán kính R | 0,00070 | 0,01067 | — |
 
-Để xử lý một ảnh hoặc video của bạn, thay đường dẫn ví dụ bằng tệp thực. Bỏ `--profile` nếu chỉ cần số đo theo pixel. Hồ sơ hiệu chuẩn phải khớp với camera, vị trí đặt máy và độ phân giải khi thu ảnh.
+### Đọc ảnh hoặc video
+
+Thay đường dẫn ví dụ bằng tệp thực. Bỏ `--profile` nếu chỉ cần số đo theo pixel. Hồ sơ hiệu chuẩn phải khớp với camera, vị trí đặt máy và độ phân giải khi thu ảnh.
 
 ```powershell
 .\.venv\Scripts\python.exe -B me4509.py --input ".\data\anh.jpg"
 .\.venv\Scripts\python.exe -B me4509.py --input ".\data\video.mp4" --profile ".\calibration\plane_...\profile.json" --frames 300
 ```
-
-## 4. Đo bằng camera điện thoại
-
-| Bước | Thao tác | Kiểm tra |
-| --- | --- | --- |
-| **1 Nguồn** | Mở [iVCam](https://www.e2esoft.com/ivcam/) trên máy tính và điện thoại, cố định điện thoại rồi chọn **Mở iVCam**. | Thấy đúng mặt bàn, ảnh ổn định và không bị lật. |
-| **2 Calib** | In một trong hai mẫu bàn cờ bên dưới ở tỷ lệ 100%. Chụp bảng ở nhiều góc để tính K, D. Sau đó đặt bảng ngang mặt trên của vật và tính H. | Xác nhận số góc trong và kiểm tra trục tọa độ trên ảnh chuẩn. |
-| **3 Đo** | Dùng thước kiểm tra đoạn 100 mm tại tâm và bốn góc. Đặt các khối rời nhau trên nền sáng. | Đối chiếu đường viền với mặt trên của từng khối. Mục tiêu kiểm tra thước là 99–101 mm. |
-| **4 Thử** | Tạo đợt đo mới, đặt một vật mỗi lượt và nhập số đo chuẩn độc lập. | Ghi nhận cả những lượt sai hoặc bỏ sót. Mẫu [trials.csv](docs/trials.csv) gồm 30 lượt chưa điền. |
-
-**Mẫu in A4 ngang** · [11 × 8 ô, 70 góc trong](docs/Ban_co_A4_11x8_o_20mm.pdf) · [10 × 7 ô, 54 góc trong](docs/Ban_co_A4_10x7_o_20mm.pdf)
-
-Đo lại chiều dài 5 ô liền nhau sau khi in. Chia kết quả cho 5 và nhập vào **Cạnh một ô (mm)**. Nếu di chuyển camera, hãy tính lại H. Xem [quy trình hiệu chuẩn và đánh giá](HUONG_DAN_ME4509.md) để kiểm tra từng bước.
 
 ## 5. Đọc dữ liệu đầu ra
 
@@ -100,7 +122,17 @@ Mỗi phiên ghi tạo thư mục riêng trong `results/`. Chương trình lưu 
 .\.venv\Scripts\python.exe -B scripts\verify_me4509_gui.py
 ```
 
-Bộ kiểm thử gồm 46 trường hợp. Lệnh thứ hai cần môi trường đồ họa và dùng camera mô phỏng để kiểm tra giao diện, hiệu chuẩn, theo dõi, chụp ảnh và ghi CSV. Phần đánh giá 30 lượt trên vật thật ở trang 28 là kế hoạch thử nghiệm.
+Lệnh đầu chạy 49 kiểm thử. Lệnh thứ hai cần môi trường đồ họa và dùng camera mô phỏng để kiểm tra hai mẫu bàn cờ, hiệu chuẩn, nạp lại hồ sơ, theo dõi và ghi dữ liệu. Độ chính xác trên vật thật cần được đối chiếu riêng với thước đo.
+
+Khi sửa mã, có thể dùng [cấu hình Ruff](ruff.toml) để kiểm tra định dạng. Ruff là công cụ phát triển tùy chọn.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install ruff==0.15.5
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\ruff.exe format --check .
+```
+
+<a name="source"></a>
 
 ## 7. Tìm mã nguồn theo báo cáo
 
@@ -122,6 +154,6 @@ Bộ kiểm thử gồm 46 trường hợp. Lệnh thứ hai cần môi trườn
 | Windows không tìm thấy `python` | Thử `py -3.12 -m venv .venv` rồi tiếp tục từ bước cài thư viện. |
 | Thiếu `cv2` hoặc `PIL` | Chạy lại lệnh cài `requirements.txt` bằng Python trong `.venv`. |
 | Thiếu `tkinter` | Bổ sung Tcl/Tk trong bộ cài Python và mở lại chương trình. |
-| Mở nhầm webcam hoặc ảnh đen | Chọn lại chỉ số camera, thử DirectShow hoặc MSMF và đóng ứng dụng khác đang dùng camera. |
+| Mở nhầm webcam hoặc ảnh đen | Xác nhận iVCam trên máy tính đã có hình. Thử `.\Calib.cmd 1` hoặc chọn lại chỉ số và chế độ mở tại **1 Nguồn**. |
 | Chỉ thấy đơn vị `px` | Nạp đúng `profile.json` hoặc tính H trong **2 Calib**. |
 | Bóng dính vào vật, vật sáng màu bị mất | Xem ảnh nhị phân, thử bật hoặc tắt **Khử bóng trên giấy sáng**, rồi chọn **Áp dụng và khởi tạo lại ID**. |

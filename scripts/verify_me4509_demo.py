@@ -53,7 +53,9 @@ def evaluate(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("csv_path", type=Path, help="measurements.csv from me4509.py --demo --frames 360")
+    parser.add_argument(
+        "csv_path", type=Path, help="measurements.csv from me4509.py --demo --frames 360"
+    )
     args = parser.parse_args()
     try:
         with args.csv_path.open(encoding="utf-8-sig", newline="") as handle:
@@ -65,7 +67,9 @@ def main():
     print("Shape  ID   Center (mm)   Size (mm)   Angle (deg)")
     for label, (centers, sizes, angles) in errors.items():
         angle = f"{mean(angles):.5f}" if angles else "N/A"
-        print(f"{label:5} {ids[label]:>3}   {mean(centers):11.5f}   {mean(sizes):9.5f}   {angle:>11}")
+        print(
+            f"{label:5} {ids[label]:>3}   {mean(centers):11.5f}   {mean(sizes):9.5f}   {angle:>11}"
+        )
 
 
 if __name__ == "__main__":

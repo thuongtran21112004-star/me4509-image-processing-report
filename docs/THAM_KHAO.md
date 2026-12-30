@@ -8,11 +8,11 @@ Ký hiệu **[1]–[8]** trong chú thích mã nguồn theo thứ tự tài li�
 
 | Chương và slide | Nội dung bài giảng | Cách dùng trong bài tập |
 | --- | --- | --- |
-| Ch. 3, *Image Enhancement in the Spatial Domain*, slide 92 | Gaussian Blurring | [Làm trơn ảnh xám](../src/me_shapes.py#L250-L256) với nhân 3 × 3 khi khử bóng, 5 × 5 trong các trường hợp còn lại. |
-| Ch. 5, *Morphological Image Processing*, slide 65–68 | Erosion, Dilation, Opening, Closing | [Mở rồi đóng ảnh nhị phân](../src/me_shapes.py#L263-L269). Nhóm dùng phần tử cấu trúc elip 3 × 3. |
-| Ch. 6, *Image Segmentation*, slide 37–40 và 62 | Intensity Thresholding, Global and Adaptive Thresholding | [Tạo mặt nạ](../src/me_shapes.py#L257-L264). Slide 39 minh họa cách lặp theo trung bình hai lớp. Khi đặt ngưỡng −1, chương trình dùng Otsu [5] trên vùng đo. |
-| Ch. 8, *Camera Model and 3D Reconstruction*, slide 9–15 và 21 | Projection Matrix, Camera Calibration, Radial Distortion | [Tạo hồ sơ](../src/calibration.py) và [đổi tọa độ](../src/geometry.py#L20-L25) giữa ảnh và mặt phẳng đo. |
-| Ch. 8, slide 51–55 | Tutorial OpenCV Camera Calibration | [Tìm góc bàn cờ](../src/me_calib.py#L26-L39), [tính K và D](../src/me_calib.py#L53-L74), kiểm tra sai số tái chiếu theo pixel. |
+| Ch. 3, *Image Enhancement in the Spatial Domain*, slide 92 | Gaussian Blurring | [Làm trơn ảnh xám](../src/me_shapes.py#L288-L294) với nhân 3 × 3 khi khử bóng, 5 × 5 trong các trường hợp còn lại. |
+| Ch. 5, *Morphological Image Processing*, slide 65–68 | Erosion, Dilation, Opening, Closing | [Mở rồi đóng ảnh nhị phân](../src/me_shapes.py#L303-L307). Nhóm dùng phần tử cấu trúc elip 3 × 3. |
+| Ch. 6, *Image Segmentation*, slide 37–40 và 62 | Intensity Thresholding, Global and Adaptive Thresholding | [Tạo mặt nạ](../src/me_shapes.py#L295-L302). Slide 39 minh họa cách lặp theo trung bình hai lớp. Khi đặt ngưỡng −1, chương trình dùng Otsu [5] trên vùng đo. |
+| Ch. 8, *Camera Model and 3D Reconstruction*, slide 9–15 và 21 | Projection Matrix, Camera Calibration, Radial Distortion | [Tạo hồ sơ](../src/calibration.py) và [đổi tọa độ](../src/geometry.py#L25-L30) giữa ảnh và mặt phẳng đo. |
+| Ch. 8, slide 51–55 | Tutorial OpenCV Camera Calibration | [Tìm góc bàn cờ](../src/me_calib.py#L30-L51), [tính K và D](../src/me_calib.py#L70-L104), kiểm tra sai số tái chiếu theo pixel. |
 
 ## 2. Ghi chú thực hành
 
@@ -22,7 +22,7 @@ Ký hiệu **[1]–[8]** trong chú thích mã nguồn theo thứ tự tài li�
 
 - `findChessboardCorners` nhận số **góc trong** theo chiều ngang và dọc. Với 11 × 8 ô, truyền `(10, 7)` và kiểm tra đủ 70 điểm. Xem [hướng dẫn hiệu chuẩn của OpenCV][calib].
 - `cornerSubPix` tinh chỉnh tọa độ góc. Khi cách tìm ban đầu thất bại, chương trình thử `findChessboardCornersSB`.
-- [Hàm make_plane](../src/me_calib.py#L84-L121) đặt gốc dưới trái. Trục X hướng sang phải và trục Y hướng lên. Sai số tái chiếu của K, D tính bằng pixel. Sai số khớp lưới của H tính bằng mm.
+- [Hàm make_plane](../src/me_calib.py#L114-L165) đặt gốc dưới trái. Trục X hướng sang phải và trục Y hướng lên. Sai số tái chiếu của K, D tính bằng pixel. Sai số khớp lưới của H tính bằng mm.
 - **Kiểm tra** bằng một đoạn thước độc lập đặt ở cùng độ cao với mặt trên vật. Đổi độ cao mặt phẳng có thể làm thay đổi tỷ lệ đo.
 
 ### Thresholding and Morphology · Báo cáo mục 3.1–3.2
@@ -35,7 +35,7 @@ sample = gray[roi > 0] if cal else gray
 thresh, _ = cv2.threshold(sample, 0, 255, cv2.THRESH_OTSU)
 ```
 
-Đoạn trên minh họa nhánh tự động của [segment](../src/me_shapes.py#L250-L269). Khi bật khử bóng, [hàm _shadow_threshold](../src/me_shapes.py#L229-L238) còn giới hạn ngưỡng theo độ sáng của giấy và lõi vật. Hệ số 0,24 do nhóm chọn cho khối tối trên giấy sáng. Xem [cách OpenCV triển khai Otsu][threshold].
+Đoạn trên minh họa nhánh tự động của [segment](../src/me_shapes.py#L288-L307). Khi bật khử bóng, [hàm _shadow_threshold](../src/me_shapes.py#L267-L276) còn giới hạn ngưỡng theo độ sáng của giấy và lõi vật. Hệ số 0,24 do nhóm chọn cho khối tối trên giấy sáng. Xem [cách OpenCV triển khai Otsu][threshold].
 
 ```python
 # Remove small white regions, then fill small gaps [1, Ch. 5, slides 67–68] [6].
@@ -48,13 +48,13 @@ for op in (cv2.MORPH_OPEN, cv2.MORPH_CLOSE):
 
 ### Contour Features · Báo cáo mục 3.3–4.2
 
-[Hàm classify](../src/me_shapes.py#L158-L226) dùng diện tích, chu vi, bao lồi và số đỉnh xấp xỉ [7]. Các giới hạn như độ tròn 0,78 và tỷ số cạnh 1,10 là tham số của dự án. Bảng 2 ở trang 15 liệt kê điều kiện cho từng hình.
+[Hàm classify](../src/me_shapes.py#L174-L264) dùng diện tích, chu vi, bao lồi và số đỉnh xấp xỉ [7]. Các giới hạn như độ tròn 0,78 và tỷ số cạnh 1,10 là tham số của dự án. Bảng 2 ở trang 15 liệt kê điều kiện cho từng hình.
 
 **Ví dụ.** Hình vuông có độ tròn π/4 ≈ 0,785 nên vẫn vượt ngưỡng 0,78. Vì thế chương trình kiểm tra đa giác bốn đỉnh trước khi thử khớp đường tròn. Khi tính góc, chu kỳ của hình chữ nhật là 180° và của tam giác đều là 120°. Hình tròn để trống trường góc.
 
 ### Kalman Filter · Báo cáo mục 5.1–5.3
 
-[Tracker.update](../src/tracking.py#L45-L78) dự đoán tâm từ vị trí và vận tốc [8]. [Hàm assignment](../src/tracking.py#L19-L36) dùng quy hoạch động để ghép được nhiều cặp hợp lệ nhất, sau đó chọn tổng chi phí nhỏ nhất. Việc ghép riêng theo loại hình, giữ dự đoán 0,65 giây và xác nhận ID sau ba khung liên tiếp là lựa chọn của nhóm cho ME4509.
+[Tracker.update](../src/tracking.py#L50-L110) dự đoán tâm từ vị trí và vận tốc [8]. [Hàm assignment](../src/tracking.py#L22-L40) dùng quy hoạch động để ghép được nhiều cặp hợp lệ nhất, sau đó chọn tổng chi phí nhỏ nhất. Việc ghép riêng theo loại hình, giữ dự đoán 0,65 giây và xác nhận ID sau ba khung liên tiếp là lựa chọn của nhóm cho ME4509.
 
 **Kiểm tra** cột `status`. Khi một vật bị che, dòng `predicted` cho biết tâm dự đoán. Chỉ lấy kích thước mới khi quan sát lại được vật.
 
